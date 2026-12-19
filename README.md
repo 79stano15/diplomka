@@ -196,3 +196,35 @@ python analyze_sample_efficiency.py `
 Výstupný priečinok analýzy musí byť nový alebo prázdny. V koreňovom priečinku
 nie je samostatný dependency manifest; verzie Pythonu, PyTorch a PennyLane
 použité v konkrétnych quantum behoch sú zaznamenané v ich `config.json`.
+
+## Webová prezentácia a hra
+
+Statická stránka v `site/` obsahuje lokálny náhľad prezentácie a hrateľnú
+kockovú hru. Súbory PDF sa zobrazia v prehliadači; pri `.pptx` stránka ukáže
+informácie o súbore, no nesľubuje náhľad snímok. Vybraný súbor sa nespracúva
+na serveri ani trvalo neukladá.
+
+Herný engine kopíruje skórovanie, legálne výbery, bankovanie a pravidlo
+opätovného hodu všetkými šiestimi kockami z `dice_rl_v2.py`. Súper je policy
+`medium`, seed 42, checkpoint po 10 000 epizódach z
+`results/efficiency_seed42_fixed/medium_seed_42/episode_10000.pt`. Jeho
+váhy sú exportované do `site/medium-policy.json`; inferencia prebieha v
+prehliadači. Referenčné výsledky v README sú priemerom troch seedov voči
+policy v2, nie garanciou výkonu konkrétneho checkpointu.
+
+### GitHub Pages
+
+Workflow `.github/workflows/deploy-pages.yml` publikuje obsah `site/` pri
+zmene stránky na vetve `main` alebo po manuálnom spustení. V nastaveniach
+repozitára otvor **Settings → Pages** a ako zdroj nasadenia vyber **GitHub
+Actions**. Po úspešnom workflow bude stránka dostupná na
+`https://79stano15.github.io/diplomka/`. Na lokálne vyskúšanie spusti v koreňovom
+priečinku `python -m http.server 8000 --directory site` a otvor
+`http://localhost:8000`; otvorenie HTML priamo cez `file://` nepodporuje
+načítanie modelu.
+
+### Testy webovej hernej logiky
+
+```powershell
+node --test tests\dice-game.test.js
+```
