@@ -82,18 +82,37 @@
         <div class="section-heading game-heading">
           <div>
             <p class="eyebrow">02 — VÝZVA MODELU</p>
-            <h2>Hoď si na <em>stratégiu.</em></h2>
+            <h2>Najprv si vyber <em>súpera.</em></h2>
           </div>
-          <div class="model-badge">
-            <span class="model-pulse"></span>
-            <span><b>NAČÍTAVAM MODEL</b><small>medium · 10 000 tréningových hier</small></span>
+          <p class="section-note">Každý protivník je iný natrénovaný model. Vyber si, kto si sadne oproti tebe.</p>
+        </div>
+
+        <div class="model-lobby" id="model-lobby">
+          <div class="lobby-heading">
+            <div>
+              <p class="lobby-kicker">VYBER SI SPOLOČNÍKA ZA STÔL</p>
+              <h3>Kto bude hrať <em>oproti tebe?</em></h3>
+              <p>Každý model má vlastný štýl aj tvár. Po výbere sa usadíte za stôl a hrá sa na 4 000 bodov.</p>
+            </div>
+            <div class="lobby-count"><strong>06</strong><span>NATRÉNOVANÝCH<br>POLICY</span></div>
+          </div>
+          <div class="opponent-grid" id="opponent-grid" aria-label="Vyber protivníka"></div>
+          <div class="lobby-bottom">
+            <div class="selected-opponent" id="selected-opponent-summary" aria-live="polite"></div>
+            <div class="lobby-start">
+              <span id="opponent-load-status" role="status" aria-live="polite">Načítavam vybraný model…</span>
+              <button class="start-game-button" id="start-game-button" type="button" disabled>Usadnúť za stôl <span aria-hidden="true">↗</span></button>
+            </div>
           </div>
         </div>
 
-        <div class="game-shell">
+        <div class="game-shell" id="game-shell" hidden>
           <div class="game-topbar">
             <div class="game-title"><span class="tiny-die" aria-hidden="true">⚄</span><span>KOCKY PROTI POLICY</span></div>
-            <div class="game-meta"><span class="goal-label">CIEĽ <b>4 000</b></span><span class="meta-divider"></span><span id="round-label">NOVÁ HRA</span></div>
+            <div class="game-topbar-actions">
+              <div class="game-meta"><span class="goal-label">CIEĽ <b>4 000</b></span><span class="meta-divider"></span><span id="round-label">NOVÁ HRA</span></div>
+              <button class="change-opponent-button" id="change-opponent-button" type="button">ZMENIŤ SÚPERA</button>
+            </div>
           </div>
           <div class="scoreboard">
             <article class="player-card" id="human-card">
@@ -108,8 +127,8 @@
             <div class="versus" aria-label="proti"><span>VS</span><i></i></div>
             <article class="player-card opponent-card" id="opponent-card">
               <div class="player-heading">
-                <span class="avatar avatar-model" aria-hidden="true">AI</span>
-                <div><span class="player-name">Medium</span><span class="player-caption">NATRÉNOVANÁ POLICY</span></div>
+                <span class="avatar avatar-model avatar-teal" id="opponent-avatar" aria-hidden="true">♟</span>
+                <div><span class="player-name" id="opponent-name">Medium</span><span class="player-caption">NATRÉNOVANÁ POLICY</span></div>
                 <span class="turn-indicator" id="opponent-turn-indicator">ŤAH MODELU</span>
               </div>
               <div class="score-line"><strong id="opponent-score">0</strong><span>BODOV</span></div>
@@ -137,8 +156,8 @@
             <div><b>Špeciálne hody</b><span>Postupka 1–6 = 1 500, postupka 2–6 = 750. Ak neodložíš žiadnu bodujúcu kombináciu, body z ťahu prepadnú.</span></div>
             <div><b>Riziko a výhra</b><span>Po odložení sa môžeš rozhodnúť bankovať alebo hádzať ďalej. Využitie všetkých šiestich kociek obnoví celý hod. Vyhráva prvý hráč s 4 000 bodmi.</span></div>
           </div>
+          <p class="model-disclosure" id="model-disclosure"></p>
         </div>
-        <p class="model-disclosure">Policy medium (seed 42), checkpoint po 10 000 epizódach. Variant dosiahol priemerne 51,93 % ± 1,38 p. b. proti referenčnej policy v2 v benchmarku cez tri seedy a 1 000 zápasov na checkpoint. Kvantový variant výskumu sa tu nespúšťa; súperom je klasická natrénovaná MLP policy.</p>
       </section>
     </main>
 

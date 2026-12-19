@@ -205,12 +205,19 @@ informácie o súbore, no nesľubuje náhľad snímok. Vybraný súbor sa nespra
 na serveri ani trvalo neukladá.
 
 Herný engine kopíruje skórovanie, legálne výbery, bankovanie a pravidlo
-opätovného hodu všetkými šiestimi kockami z `dice_rl_v2.py`. Súper je policy
-`medium`, seed 42, checkpoint po 10 000 epizódach z
-`results/efficiency_seed42_fixed/medium_seed_42/episode_10000.pt`. Jeho
-váhy sú exportované do `site/medium-policy.json`; inferencia prebieha v
-prehliadači. Referenčné výsledky v README sú priemerom troch seedov voči
-policy v2, nie garanciou výkonu konkrétneho checkpointu.
+opätovného hodu všetkými šiestimi kockami z `dice_rl_v2.py`. Pred hrou si
+možno vybrať zo šiestich checkpointov: `medium` (seed 42, 10 000 epizód),
+referenčný v2, self-play, actor policy z actor–critic tréningu, scalar-control
+policy a pôvodná policy. Exportované váhy sú v `site/medium-policy.json` a
+`site/models/`; všetky sa načítavajú a vyhodnocujú priamo v prehliadači.
+Kritik z actor–critic variantu nie je pri samotnej hre potrebný.
+
+Každý súper má samostatný avatar pri skóre. Model pred prvým označením
+premýšľa aspoň tri sekundy, každú vybranú kocku viditeľne označuje aspoň
+sekundu a pri neúspešnom hode zostanú kocky na stole so správou „Smola“
+aspoň tri sekundy. Benchmark uvedený pri `medium` je priemerom troch seedov
+voči policy v2, nie garanciou výkonu konkrétneho checkpointu. Pre ostatné
+checkpointy samostatné miery výhier nie sú v README uvedené.
 
 ### GitHub Pages
 

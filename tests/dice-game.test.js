@@ -10,6 +10,7 @@ import {
   scoreSelection,
   validatePolicyModel,
 } from "../site/dice-game.js";
+import { OPPONENTS } from "../site/opponents.js";
 
 const trainedModel = JSON.parse(
   await readFile(new URL("../site/medium-policy.json", import.meta.url), "utf8"),
@@ -110,6 +111,33 @@ test("matches the training feature shape and chooses a model-scored legal action
     points: 150,
     bank: true,
   });
+});
+
+test("loads every selectable trained opponent checkpoint", async () => {
+  for (const opponent of OPPONENTS) {
+    const modelPath = opponent.modelPath.slice(2);
+    const model = JSON.parse(
+      await readFile(new URL(`../site/${modelPath}`, import.meta.url), "utf8"),
+    );
+    validatePolicyModel(model);
+    assert.equal(model.layers[0].weights[0].length, 22, opponent.id);
+    assert.equal(model.layers.at(-1).weights.length, 1, opponent.id);
+    assert.equal(model.name, opponent.id, opponent.id);
+
+    const state = {
+      scores: [1_000, 700],
+      player: 0,
+      turnPoints: 250,
+      diceAvailable: 6,
+      roll: countDice([1, 2, 3, 4, 5, 6]),
+    };
+    const action = chooseModelAction(state, model);
+    assert.ok(getLegalActions(state).some((legal) => (
+      legal.bank === action.bank
+      && legal.points === action.points
+      && legal.keep.every((amount, index) => amount === action.keep[index])
+    )), opponent.id);
+  }
 });
 
 test("awards the final score and declares the winner at the target", () => {

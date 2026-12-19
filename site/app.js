@@ -8,6 +8,7 @@ import {
   scoreSelection,
   validatePolicyModel,
 } from "./dice-game.js";
+import { OPPONENTS } from "./opponents.js";
 
 const $ = (selector) => document.querySelector(selector);
 const wait = (milliseconds) => new Promise((resolve) => window.setTimeout(resolve, milliseconds));
@@ -16,7 +17,16 @@ const elements = {
   fileInput: $("#presentation-file"),
   dropzone: $("#dropzone"),
   preview: $("#presentation-preview"),
-  gameShell: $(".game-shell"),
+  gameLobby: $("#model-lobby"),
+  opponentGrid: $("#opponent-grid"),
+  selectedOpponentSummary: $("#selected-opponent-summary"),
+  opponentLoadStatus: $("#opponent-load-status"),
+  startGameButton: $("#start-game-button"),
+  gameShell: $("#game-shell"),
+  changeOpponentButton: $("#change-opponent-button"),
+  opponentName: $("#opponent-name"),
+  opponentAvatar: $("#opponent-avatar"),
+  modelDisclosure: $("#model-disclosure"),
   humanCard: $("#human-card"),
   opponentCard: $("#opponent-card"),
   humanScore: $("#human-score"),
@@ -38,10 +48,14 @@ const elements = {
 };
 
 let policy = null;
+let selectedOpponent = OPPONENTS[0];
+const policyCache = new Map();
+let selectionVersion = 0;
 let state = null;
 let busy = false;
 let rollingDice = false;
 let diceLanding = false;
+let showingFarkle = false;
 let diceValues = [];
 let dicePositions = [];
 let selectedDice = new Set();
@@ -122,37 +136,19 @@ function makeDiceCupScene() {
 function scatterDice(count) {
   const { width, height } = elements.diceTray.getBoundingClientRect();
   const size = Math.min(58, Math.max(40, width / 7));
-  const marginX = size * 0.72;
-  const marginY = size * 0.65;
-  const minDistance = size * 1.08;
-  const positions = [];
-  let separation = minDistance;
-
-  for (let attempt = 0; attempt < 2_500 && positions.length < count; attempt += 1) {
-    const point = {
-      x: marginX + Math.random() * Math.max(1, width - marginX * 2),
-      y: marginY + Math.random() * Math.max(1, height - marginY * 2),
-      rotation: Math.round(Math.random() * 36 - 18),
+  const radius = Math.min(width * 0.3, height * 0.34);
+  const radiusX = Math.min(radius, Math.max(0, width / 2 - size * 0.8));
+  const radiusY = Math.min(radius, Math.max(0, height / 2 - size * 0.8));
+  const angleOffset = Math.random() * Math.PI * 2;
+  const positions = Array.from({ length: count }, (_, index) => {
+    const angle = angleOffset + (Math.PI * 2 * index) / count + (Math.random() - 0.5) * 0.22;
+    const distance = 0.82 + Math.random() * 0.22;
+    return {
+      x: width / 2 + Math.cos(angle) * radiusX * distance,
+      y: height / 2 + Math.sin(angle) * radiusY * distance,
+      rotation: Math.round(Math.random() * 54 - 27),
     };
-    if (positions.every((other) => Math.hypot(point.x - other.x, point.y - other.y) >= separation)) {
-      positions.push(point);
-    }
-    if (attempt > 700 && positions.length < count) separation = minDistance * 0.9;
-    if (attempt > 1_500 && positions.length < count) separation = minDistance * 0.76;
-  }
-
-  while (positions.length < count) {
-    const index = positions.length;
-    const columns = Math.min(3, count);
-    const rows = Math.ceil(count / columns);
-    const column = index % columns;
-    const row = Math.floor(index / columns);
-    positions.push({
-      x: width * ((column + 0.5) / columns),
-      y: height * ((row + 0.5) / rows),
-      rotation: Math.round(Math.random() * 36 - 18),
-    });
-  }
+  });
 
   return positions.map((point) => ({
     x: (point.x / Math.max(width, 1)) * 100,
@@ -235,6 +231,12 @@ function updateControls() {
   elements.rollButton.disabled = !onHumanRoll || !rollAction;
   elements.bankButton.innerHTML = `${wins ? "Zapísať a vyhrať" : "Zapísať body"} <span aria-hidden="true">↗</span>`;
   elements.newGameButton.disabled = !policy || busy;
+  elements.changeOpponentButton.disabled = busy;
+
+  if (showingFarkle) {
+    elements.selectionCaption.textContent = "SMOLA · BEZ BODUJÚCEJ KOMBINÁCIE";
+    return;
+  }
 
   if (state?.winner !== null && state?.winner !== undefined) {
     elements.selectionCaption.textContent = state.winner === 0
@@ -333,17 +335,21 @@ async function performAction(action, source) {
 async function resolveFarkle() {
   const losingPlayer = state.player;
   state.turnPoints = 0;
-  state.diceAvailable = DICE_COUNT;
-  state.player = 1 - state.player;
-  state.roll = null;
-  diceValues = [];
+  showingFarkle = true;
   selectedDice.clear();
   markedDice.clear();
   setStatus(losingPlayer === 0
-    ? "Farkle — bez bodujúcej kocky, body z ťahu prepadli."
-    : "Súper hodil bez bodujúcej kocky. Ťah prechádza na teba.");
+    ? "SMOLA! Nenašiel si bodujúcu kocku — body z ťahu prepadli."
+    : "SMOLA! Súper nenašiel bodujúcu kombináciu.");
   render();
-  await wait(900);
+  await wait(3_100);
+  state.diceAvailable = DICE_COUNT;
+  state.player = 1 - losingPlayer;
+  state.roll = null;
+  diceValues = [];
+  dicePositions = [];
+  showingFarkle = false;
+  render();
 }
 
 async function rollForCurrentPlayer() {
@@ -390,14 +396,14 @@ async function playModelTurn() {
   busy = true;
   setStatus("Súper zvažuje legálne kombinácie…");
   render();
-  await wait(900);
+  await wait(3_100);
 
   const action = chooseModelAction(state, policy);
   for (const index of diceIndexesFor(action.keep)) {
     markedDice.add(index);
     setStatus("Model označuje kocky, ktoré si ponechá…");
     render();
-    await wait(260);
+    await wait(1_050);
   }
 
   setStatus(action.bank
@@ -410,8 +416,17 @@ async function playModelTurn() {
 
 async function startNewGame() {
   if (!policy || busy) return;
+  elements.gameLobby.hidden = true;
+  elements.gameShell.hidden = false;
+  elements.opponentName.textContent = selectedOpponent.name;
+  elements.opponentAvatar.textContent = selectedOpponent.avatar;
+  elements.opponentAvatar.className = `avatar avatar-model ${selectedOpponent.avatarClass}`;
+  elements.modelDisclosure.textContent = selectedOpponent.id === "medium"
+    ? "Policy medium (seed 42), checkpoint po 10 000 epizódach. Variant dosiahol priemerne 51,93 % ± 1,38 p. b. proti referenčnej policy v2 v benchmarku cez tri seedy a 1 000 zápasov na checkpoint; nejde o garanciu konkrétneho zápasu. Kvantový variant výskumu sa tu nespúšťa."
+    : `${selectedOpponent.description} Checkpoint: ${selectedOpponent.modelPath.replace("./", "")}. Samostatný benchmark úspešnosti tohto checkpointu nie je v README uvedený. Kvantový variant výskumu sa tu nespúšťa.`;
   busy = true;
   rollNumber = 0;
+  showingFarkle = false;
   selectedDice.clear();
   markedDice.clear();
   diceValues = [];
@@ -431,6 +446,21 @@ async function startNewGame() {
   render();
   await wait(450);
   await rollForCurrentPlayer();
+}
+
+function returnToLobby() {
+  if (busy) return;
+  state = null;
+  diceValues = [];
+  dicePositions = [];
+  selectedDice.clear();
+  markedDice.clear();
+  rollingDice = false;
+  diceLanding = false;
+  showingFarkle = false;
+  elements.gameShell.hidden = true;
+  elements.gameLobby.hidden = false;
+  elements.opponentLoadStatus.textContent = "Vybraný model je pripravený na hru.";
 }
 
 function onDieClick(event) {
@@ -521,26 +551,81 @@ function showPresentation(file) {
   elements.preview.replaceChildren(header, content, footer);
 }
 
-async function loadPolicy() {
+const opponentButtons = new Map();
+
+function createOpponentCard(opponent) {
+  const button = element("button", "opponent-option");
+  button.type = "button";
+  button.setAttribute("aria-pressed", "false");
+  button.setAttribute("aria-label", `Vybrať model ${opponent.name}`);
+  button.addEventListener("click", () => void selectOpponentModel(opponent.id));
+
+  const heading = element("span", "opponent-option-heading");
+  heading.append(element("span", `avatar opponent-option-avatar ${opponent.avatarClass}`, opponent.avatar));
+  const identity = element("span", "opponent-option-identity");
+  identity.append(element("strong", "", opponent.name));
+  identity.append(element("span", "", opponent.title));
+  heading.append(identity, element("span", "opponent-option-check", "✓"));
+
+  button.append(heading);
+  button.append(element("span", "opponent-option-description", opponent.description));
+  button.append(element("span", "opponent-option-architecture", `POLICY · ${opponent.architecture}`));
+  return button;
+}
+
+function updateOpponentOptions() {
+  for (const opponent of OPPONENTS) {
+    opponentButtons.get(opponent.id)?.setAttribute(
+      "aria-pressed",
+      String(opponent.id === selectedOpponent.id),
+    );
+  }
+
+  const avatar = element(
+    "span",
+    `avatar selected-opponent-avatar ${selectedOpponent.avatarClass}`,
+    selectedOpponent.avatar,
+  );
+  const copy = element("span", "selected-opponent-copy");
+  copy.append(element("small", "", "VYBRANÝ SÚPER"));
+  copy.append(element("strong", "", selectedOpponent.name));
+  copy.append(element("span", "", selectedOpponent.title));
+  elements.selectedOpponentSummary.replaceChildren(avatar, copy);
+
+  elements.startGameButton.replaceChildren(
+    document.createTextNode("Sadnúť za stôl "),
+    element("span", "", "↗"),
+  );
+  elements.startGameButton.disabled = !policy || busy;
+}
+
+async function selectOpponentModel(opponentId) {
+  const opponent = OPPONENTS.find((candidate) => candidate.id === opponentId);
+  if (!opponent || busy) return;
+
+  selectedOpponent = opponent;
+  const requestVersion = ++selectionVersion;
+  policy = policyCache.get(opponent.id) ?? null;
+  elements.opponentLoadStatus.textContent = policy
+    ? "Vybraný model je pripravený na hru."
+    : `Načítavam ${opponent.name}…`;
+  updateOpponentOptions();
+  if (policy) return;
+
   try {
-    const response = await fetch("./medium-policy.json");
+    const response = await fetch(opponent.modelPath);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    policy = validatePolicyModel(await response.json());
-    elements.newGameButton.disabled = false;
-    $(".model-badge").classList.add("is-ready");
-    $(".model-badge b").textContent = "MODEL PRIPRAVENÝ";
-    $(".model-badge small").textContent = "medium · 10 000 tréningových hier";
-    setStatus("Natrénovaný model je pripravený. Začni novú hru.");
-    elements.selectionCaption.textContent = "Spusti hru a vyber si prvé kocky.";
-    render();
+    const loadedPolicy = validatePolicyModel(await response.json());
+    policyCache.set(opponent.id, loadedPolicy);
+    if (requestVersion !== selectionVersion) return;
+    policy = loadedPolicy;
+    elements.opponentLoadStatus.textContent = "Vybraný model je pripravený na hru.";
+    updateOpponentOptions();
   } catch (error) {
+    if (requestVersion !== selectionVersion) return;
     policy = null;
-    $(".model-badge").classList.add("is-error");
-    $(".model-badge b").textContent = "MODEL SA NENAČÍTAL";
-    $(".model-badge small").textContent = "Súbor policy nie je dostupný";
-    setStatus(`Natrénovanú policy sa nepodarilo načítať (${error.message}). Otvor stránku cez GitHub Pages alebo lokálny web server.`);
-    elements.selectionCaption.textContent = "Hra potrebuje súbor medium-policy.json.";
-    elements.newGameButton.disabled = true;
+    elements.opponentLoadStatus.textContent = `Model sa nepodarilo načítať (${error.message}). Skús inú policy alebo otvor stránku cez web server.`;
+    updateOpponentOptions();
   }
 }
 
@@ -554,6 +639,8 @@ elements.rollButton.addEventListener("click", () => {
   if (action) void performAction(action, "human");
 });
 elements.newGameButton.addEventListener("click", () => void startNewGame());
+elements.startGameButton.addEventListener("click", () => void startNewGame());
+elements.changeOpponentButton.addEventListener("click", returnToLobby);
 elements.rulesToggle.addEventListener("click", () => {
   const expanded = elements.rulesToggle.getAttribute("aria-expanded") === "true";
   elements.rulesToggle.setAttribute("aria-expanded", String(!expanded));
@@ -579,4 +666,10 @@ window.addEventListener("beforeunload", () => {
 });
 
 setStatus(visibleStatus);
-void loadPolicy();
+for (const opponent of OPPONENTS) {
+  const button = createOpponentCard(opponent);
+  opponentButtons.set(opponent.id, button);
+  elements.opponentGrid.append(button);
+}
+updateOpponentOptions();
+void selectOpponentModel(selectedOpponent.id);

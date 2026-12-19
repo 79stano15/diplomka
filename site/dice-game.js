@@ -110,20 +110,22 @@ export function actionFeatures(state, action, goal = GOAL) {
 }
 
 export function validatePolicyModel(model) {
-  const expectedWidths = [22, 32, 32, 1];
   if (!model || !Array.isArray(model.layers) || model.layers.length !== 3) {
     throw new Error("The trained opponent model is missing or malformed.");
   }
 
+  let inputWidth = 22;
   model.layers.forEach((layer, index) => {
-    const inputWidth = expectedWidths[index];
-    const outputWidth = expectedWidths[index + 1];
-    if (!Array.isArray(layer.weights) || layer.weights.length !== outputWidth
+    const outputWidth = Array.isArray(layer.weights) ? layer.weights.length : 0;
+    if (!Array.isArray(layer.weights)
       || layer.weights.some((row) => !Array.isArray(row) || row.length !== inputWidth)
       || !Array.isArray(layer.bias) || layer.bias.length !== outputWidth
+      || outputWidth < 1
+      || (index === model.layers.length - 1 && outputWidth !== 1)
       || [...layer.weights.flat(), ...layer.bias].some((value) => !Number.isFinite(value))) {
       throw new Error("The trained opponent model has invalid layer weights.");
     }
+    inputWidth = outputWidth;
   });
   return model;
 }
