@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="sk">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111512">
+    <meta name="description" content="Diplomová práca Bc. Stanislava Šoltysa o kvantovo-zosilnenom učení posilňovaním, s online prezentáciou a hrateľnou kockovou hrou.">
+    <title>Stanislav Šoltys — Quantum-Enhanced Reinforcement Learning</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Kocky a Quantum RL, domov">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>STANISLAV ŠOLTYS <span class="brand-divider">·</span> QUANTUM RL</span>
+      </a>
+      <nav class="main-nav" aria-label="Hlavná navigácia">
+        <a href="#projekt">O projekte <span>01</span></a>
+        <a href="#prezentacia">Prezentácia <span>02</span></a>
+        <a href="#hra">Hrať <span>03</span></a>
+      </nav>
+      <a class="github-link" href="https://github.com/79stano15/diplomka" target="_blank" rel="noreferrer">
+        Zdrojový kód <span aria-hidden="true">↗</span>
+      </a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> INTERAKTÍVNE HERNÉ LABORATÓRIUM</p>
+          <h1>Quantum-Enhanced<br>Reinforcement<br><em>Learning.</em></h1>
+          <p class="hero-intro">Diplomový projekt Bc. Stanislava Šoltysa skúma hybridné kvantovo-klasické učenie posilňovaním pre strategické rozhodovanie.</p>
+          <a class="text-link" href="#projekt">Spoznaj projekt <span aria-hidden="true">↓</span></a>
+          <a class="text-link hero-game-link" href="#hra">Zahraj si proti modelu <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="hero-die hero-die-back"><span class="pips pips-four"><i></i><i></i><i></i><i></i></span></div>
+          <div class="hero-die hero-die-front"><span class="pips pips-five"><i></i><i></i><i></i><i></i><i></i></span></div>
+          <span class="art-caption">ŠŤASTIE × STRATÉGIA</span>
+        </div>
+        <div class="hero-index"><span>01 / 03</span><span class="index-rule"></span><span>PROJEKT DIPLOMOVEJ PRÁCE</span></div>
+      </section>
+
+      <section class="content-section thesis-section" id="projekt">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">DIPLOMOVÁ PRÁCA · STANISLAV ŠOLTYS</p>
+            <h2>Quantum-Enhanced Reinforcement Learning for Strategic Decision-Making</h2>
+          </div>
+          <p class="section-note thesis-title-sk">Kvantovo-zosilnené učenie posilňovaním pre strategické rozhodovanie</p>
+        </div>
+        <div class="thesis-people">
+          <article class="thesis-person">
+            <span class="thesis-person-icon" aria-hidden="true">S</span>
+            <div><span>ŠTUDENT</span><strong>Bc. Stanislav Šoltys</strong></div>
+          </article>
+          <article class="thesis-person">
+            <span class="thesis-person-icon thesis-advisor-icon" aria-hidden="true">O</span>
+            <div><span>VEDÚCI PRÁCE</span><strong>doc. RNDr. Ondrej Krídlo, PhD.</strong></div>
+          </article>
+        </div>
+        <div class="thesis-content-grid">
+          <article class="thesis-card thesis-abstract">
+            <p class="eyebrow">ANOTÁCIA</p>
+            <p>This thesis explores a proof-of-concept hybrid quantum-classical reinforcement learning framework using variational quantum circuits on local simulators. The model is tested on simple strategic games to verify feasibility and potential quantum advantages in learning speed or exploration. Based on the results, a suitable real-world strategic application is proposed and preliminarily evaluated on small-scale data. The work highlights opportunities and limitations of quantum-enhanced RL in the NISQ era for decision-making tasks.</p>
+          </article>
+          <article class="thesis-card thesis-objectives">
+            <p class="eyebrow">CIELE PRÁCE</p>
+            <ol>
+              <li>Implement and test a hybrid quantum-classical reinforcement learning model on simple strategic games using a local quantum simulator.</li>
+              <li>Evaluate and compare the results from the games against classical RL baselines.</li>
+              <li>Based on the obtained results, identify a suitable real-world application area for strategic decision-making.</li>
+              <li>Adapt the model to a small dataset from the selected real-world domain and perform preliminary testing (if time and results permit).</li>
+            </ol>
+          </article>
+        </div>
+        <details class="thesis-literature">
+          <summary><span>Vybraná literatúra</span><span>4 zdroje <i aria-hidden="true">＋</i></span></summary>
+          <ol>
+            <li>Jerbi, S., et al. (2021). <em>Parametrized Quantum Policies for Reinforcement Learning.</em> Advances in Neural Information Processing Systems (NeurIPS). <a href="https://proceedings.neurips.cc/paper/2021/hash/eec96a7f788e88184c0e713456026f3f-Abstract.html" target="_blank" rel="noreferrer">Otvoriť zdroj ↗</a></li>
+            <li>Lockwood, O., et al. (2020). <em>Reinforcement Learning with Quantum Variational Circuits.</em> arXiv:2008.07524. <a href="https://arxiv.org/abs/2008.07524" target="_blank" rel="noreferrer">Otvoriť zdroj ↗</a></li>
+            <li>Sivak, V. V., et al. (2022). <em>Model-Free Quantum Control with Reinforcement Learning.</em> Physical Review X, 12, 011059. <a href="https://doi.org/10.1103/PhysRevX.12.011059" target="_blank" rel="noreferrer">Otvoriť zdroj ↗</a></li>
+            <li>Meyer, N., et al. (2022). <em>A Survey on Quantum Reinforcement Learning.</em> arXiv:2211.03464. <a href="https://arxiv.org/abs/2211.03464" target="_blank" rel="noreferrer">Otvoriť zdroj ↗</a></li>
+          </ol>
+        </details>
+      </section>
+
+      <section class="content-section presentation-section" id="prezentacia">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">PREZENTÁCIA PROJEKTU</p>
+            <h2>Stiahni <em>prezentáciu.</em></h2>
+          </div>
+          <p class="section-note">Súbor je uložený priamo v repozitári projektu a môžete si ho zobraziť v PowerPointe.</p>
+        </div>
+        <div class="presentation-actions">
+          <article class="presentation-download-card">
+            <span class="presentation-format-icon" aria-hidden="true">P</span>
+            <div>
+              <span class="presentation-action-label">POWERPOINT · 35 SNÍMOK</span>
+              <strong>Quantum_RL_Dice_Presentation.pptx</strong>
+            </div>
+            <a class="download-presentation" href="./Quantum_RL_Dice_Presentation.pptx" download>Stiahnuť <span aria-hidden="true">↓</span></a>
+          </article>
+          <article class="presentation-download-card">
+            <span class="presentation-format-icon presentation-repo-icon" aria-hidden="true">↗</span>
+            <div>
+              <span class="presentation-action-label">ZDROJOVÝ KÓD</span>
+              <strong>Quantum_RL_Dice_Presentation.pptx v repozitári</strong>
+            </div>
+            <a class="download-presentation" href="https://github.com/79stano15/diplomka/blob/main/site/Quantum_RL_Dice_Presentation.pptx" target="_blank" rel="noreferrer">Otvoriť GitHub <span aria-hidden="true">↗</span></a>
+          </article>
+          </div>
+      </section>
+
+      <section class="content-section game-section" id="hra">
+        <div class="section-heading game-heading">
+          <div>
+            <p class="eyebrow">03 — VÝZVA MODELU</p>
+            <h2>Najprv si vyber <em>súpera.</em></h2>
+          </div>
+          <p class="section-note">Každý protivník je iný natrénovaný model. Vyber si, kto si sadne oproti tebe.</p>
+        </div>
+
+        <div class="model-lobby" id="model-lobby">
+          <div class="lobby-heading">
+            <div>
+              <p class="lobby-kicker">VYBER SI SPOLOČNÍKA ZA STÔL</p>
+              <h3>Kto bude hrať <em>oproti tebe?</em></h3>
+              <p>Každý model má vlastný štýl aj tvár. Po výbere sa usadíte za stôl a hrá sa na 4 000 bodov.</p>
+            </div>
+            <div class="lobby-count"><strong>03</strong><span>NATRÉNOVANÉ<br>POLICY</span></div>
+          </div>
+          <div class="opponent-grid" id="opponent-grid" aria-label="Vyber protivníka"></div>
+          <div class="lobby-bottom">
+            <div class="selected-opponent" id="selected-opponent-summary" aria-live="polite"></div>
+            <div class="lobby-start">
+              <span id="opponent-load-status" role="status" aria-live="polite">Načítavam vybraný model…</span>
+              <button class="start-game-button" id="start-game-button" type="button" disabled>Usadnúť za stôl <span aria-hidden="true">↗</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-shell" id="game-shell" hidden>
+          <div class="game-topbar">
+            <div class="game-title"><span class="tiny-die" aria-hidden="true">⚄</span><span>KOCKY PROTI POLICY</span></div>
+            <div class="game-topbar-actions">
+              <div class="game-meta"><span class="goal-label">CIEĽ <b>4 000</b></span><span class="meta-divider"></span><span id="round-label">NOVÁ HRA</span></div>
+              <button class="change-opponent-button" id="change-opponent-button" type="button">ZMENIŤ SÚPERA</button>
+            </div>
+          </div>
+          <div class="scoreboard">
+            <article class="player-card" id="human-card">
+              <div class="player-heading">
+                <span class="avatar avatar-human" aria-hidden="true">TY</span>
+                <div><span class="player-name">Ty</span><span class="player-caption">HRÁČ</span></div>
+                <span class="turn-indicator" id="human-turn-indicator">TVOJ ŤAH</span>
+              </div>
+              <div class="score-line"><strong id="human-score">0</strong><span>BODOV</span></div>
+              <div class="score-track"><span id="human-progress"></span></div>
+            </article>
+            <div class="versus" aria-label="proti"><span>VS</span><i></i></div>
+            <article class="player-card opponent-card" id="opponent-card">
+              <div class="player-heading">
+                <span class="avatar avatar-model avatar-teal" id="opponent-avatar" aria-hidden="true">♟</span>
+                <div><span class="player-name" id="opponent-name">Medium</span><span class="player-caption">NATRÉNOVANÁ POLICY</span></div>
+                <span class="turn-indicator" id="opponent-turn-indicator">ŤAH MODELU</span>
+              </div>
+              <div class="score-line"><strong id="opponent-score">0</strong><span>BODOV</span></div>
+              <div class="score-track"><span id="opponent-progress"></span></div>
+            </article>
+          </div>
+          <div class="felt-table">
+            <div class="felt-topline"><span>AKTUÁLNY ŤAH</span><span class="turn-points" id="turn-points">0 <small>bodov v banku</small></span></div>
+            <div class="dice-tray" id="dice-tray" aria-label="Hodené kocky"></div>
+            <div class="selection-caption" id="selection-caption" aria-live="polite">Načítavam natrénovanú policy…</div>
+            <div class="game-status" id="game-status" role="status" aria-live="polite">Pripravujem herný stôl.</div>
+            <div class="game-controls">
+              <button class="action-button action-bank" id="bank-button" type="button" disabled>Zapísať body <span aria-hidden="true">↗</span></button>
+              <button class="action-button action-roll" id="roll-button" type="button" disabled>Hodiť znova <span aria-hidden="true">↻</span></button>
+            </div>
+            <button class="new-game-button" id="new-game-button" type="button" disabled>Začať novú hru <span aria-hidden="true">↗</span></button>
+          </div>
+          <div class="game-footer">
+            <span><i class="legend-dot legend-select"></i>Vyber kocky, ktoré chceš odložiť</span>
+            <span><i class="legend-dot legend-model"></i>Model označí svoju voľbu pred ťahom</span>
+            <button class="rules-toggle" id="rules-toggle" type="button" aria-expanded="false" aria-controls="rules-panel">PRAVIDLÁ <span aria-hidden="true">+</span></button>
+          </div>
+          <div class="rules-panel" id="rules-panel" hidden>
+            <div><b>Body</b><span>Jednotka = 100, päťka = 50. Trojica = 1 000 za jednotky alebo 100 × hodnota za inú stenu; každý ďalší rovnaký kus zdvojnásobí body.</span></div>
+            <div><b>Špeciálne hody</b><span>Postupka 1–6 = 1 500, postupka 2–6 = 750. Ak neodložíš žiadnu bodujúcu kombináciu, body z ťahu prepadnú.</span></div>
+            <div><b>Riziko a výhra</b><span>Po odložení sa môžeš rozhodnúť bankovať alebo hádzať ďalej. Využitie všetkých šiestich kociek obnoví celý hod. Vyhráva prvý hráč s 4 000 bodmi.</span></div>
+          </div>
+          <p class="model-disclosure" id="model-disclosure"></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>STANISLAV ŠOLTYS <i>·</i> DIPLOMOVÁ PRÁCA</span>
+      <span>VÝSKUM BEŽÍ. KOCKY TIEŽ.</span>
+    </footer>
+  </body>
+</html>

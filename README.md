@@ -196,3 +196,43 @@ python analyze_sample_efficiency.py `
 Výstupný priečinok analýzy musí byť nový alebo prázdny. V koreňovom priečinku
 nie je samostatný dependency manifest; verzie Pythonu, PyTorch a PennyLane
 použité v konkrétnych quantum behoch sú zaznamenané v ich `config.json`.
+
+## Webová prezentácia a hra
+
+Statická stránka v `site/` predstavuje diplomovú prácu Bc. Stanislava Šoltysa,
+jej vedúceho, ciele, anotáciu a vybranú literatúru. Prezentácia je dostupná
+tak ako súbor na stiahnutie, ako aj priamy odkaz na súbor v repozitári.
+`generate_presentation.py` vytvára `site/Quantum_RL_Dice_Presentation.pptx`;
+zmeny prezentácie preto publikuj opätovným spustením tohto skriptu.
+
+Herný engine kopíruje skórovanie, legálne výbery, bankovanie a pravidlo
+opätovného hodu všetkými šiestimi kockami z `dice_rl_v2.py`. Pred hrou si
+možno vybrať z troch checkpointov: `medium` (seed 42, 10 000 epizód),
+slabšia kompaktná klasická policy a kompaktná kvantová policy (obe seed 42,
+10 000 epizód). Váhy sa načítavajú a vyhodnocujú priamo v prehliadači.
+Kompaktné checkpointy sú exportované do `site/models/`; kvantový model
+používa presnú 4-qubit statevector simuláciu v JavaScripte, nie kvantový
+hardvér.
+
+Každý súper má vlastný avatar pri skóre. Model čaká aspoň sekundu pred prvým
+výberom a označuje každú kocku s náhodným oneskorením 0,5–1,5 sekundy. Pri
+neúspešnom hode zostanú kocky na stole so správou „Smola“ aspoň tri sekundy.
+Body získané pri opakovaných hodoch v jednom ťahu sa sčítavajú; označenie
+skóre na stole zobrazuje celkový zisk aktuálneho ťahu.
+
+### GitHub Pages
+
+Workflow `.github/workflows/deploy-pages.yml` publikuje obsah `site/` pri
+zmene stránky na vetve `main` alebo po manuálnom spustení. V nastaveniach
+repozitára otvor **Settings → Pages** a ako zdroj nasadenia vyber **GitHub
+Actions**. Po úspešnom workflow bude stránka dostupná na
+`https://79stano15.github.io/diplomka/`. Na lokálne vyskúšanie spusti v koreňovom
+priečinku `python -m http.server 8000 --directory site` a otvor
+`http://localhost:8000`; otvorenie HTML priamo cez `file://` nepodporuje
+načítanie modelu.
+
+### Testy webovej hernej logiky
+
+```powershell
+node --test tests\dice-game.test.js
+```

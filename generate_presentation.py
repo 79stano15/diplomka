@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from pptx import Presentation
 from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
@@ -134,6 +135,13 @@ def create_deck():
     p1_sub.font.size = Pt(20)
     p1_sub.font.color.rgb = COLOR_ACCENT_PURPLE
     p1_sub.space_before = Pt(14)
+
+    p1_author = tf1.add_paragraph()
+    p1_author.text = "Bc. Stanislav Šoltys  •  vedúci: doc. RNDr. Ondrej Krídlo, PhD."
+    p1_author.font.name = "Calibri"
+    p1_author.font.size = Pt(14)
+    p1_author.font.color.rgb = RGBColor(203, 213, 225)
+    p1_author.space_before = Pt(12)
 
     # Bullet container
     card1 = add_card(s1, Inches(1.2), Inches(4.3), Inches(10.9), Inches(2.2),
@@ -1257,8 +1265,8 @@ def create_deck():
     ], font_size=13)
     set_speaker_notes(sa10, "Oddelené generátory, párované evaluačné seedy, SHA256 hashe a potvrdenie vypnutého starého strategického filtra.")
 
-    # Save presentation
-    output_filename = "Quantum_RL_Dice_Presentation.pptx"
+    # Save the downloadable project presentation.
+    output_filename = Path(__file__).parent / "site" / "Quantum_RL_Dice_Presentation.pptx"
     prs.save(output_filename)
     print(f"Presentation successfully generated and saved to: {output_filename}")
 
