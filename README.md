@@ -199,25 +199,26 @@ použité v konkrétnych quantum behoch sú zaznamenané v ich `config.json`.
 
 ## Webová prezentácia a hra
 
-Statická stránka v `site/` obsahuje lokálny náhľad prezentácie a hrateľnú
-kockovú hru. Súbory PDF sa zobrazia v prehliadači; pri `.pptx` stránka ukáže
-informácie o súbore, no nesľubuje náhľad snímok. Vybraný súbor sa nespracúva
-na serveri ani trvalo neukladá.
+Statická stránka v `site/` predstavuje diplomovú prácu Bc. Stanislava Šoltysa,
+jej vedúceho, ciele, anotáciu a vybranú literatúru. Prezentácia je dostupná
+tak ako súbor na stiahnutie, ako aj priamy odkaz na súbor v repozitári.
+`generate_presentation.py` vytvára `site/Quantum_RL_Dice_Presentation.pptx`;
+zmeny prezentácie preto publikuj opätovným spustením tohto skriptu.
 
 Herný engine kopíruje skórovanie, legálne výbery, bankovanie a pravidlo
 opätovného hodu všetkými šiestimi kockami z `dice_rl_v2.py`. Pred hrou si
-možno vybrať zo šiestich checkpointov: `medium` (seed 42, 10 000 epizód),
-referenčný v2, self-play, actor policy z actor–critic tréningu, scalar-control
-policy a pôvodná policy. Exportované váhy sú v `site/medium-policy.json` a
-`site/models/`; všetky sa načítavajú a vyhodnocujú priamo v prehliadači.
-Kritik z actor–critic variantu nie je pri samotnej hre potrebný.
+možno vybrať z troch checkpointov: `medium` (seed 42, 10 000 epizód),
+slabšia kompaktná klasická policy a kompaktná kvantová policy (obe seed 42,
+10 000 epizód). Váhy sa načítavajú a vyhodnocujú priamo v prehliadači.
+Kompaktné checkpointy sú exportované do `site/models/`; kvantový model
+používa presnú 4-qubit statevector simuláciu v JavaScripte, nie kvantový
+hardvér.
 
-Každý súper má samostatný avatar pri skóre. Model pred prvým označením
-premýšľa aspoň tri sekundy, každú vybranú kocku viditeľne označuje aspoň
-sekundu a pri neúspešnom hode zostanú kocky na stole so správou „Smola“
-aspoň tri sekundy. Benchmark uvedený pri `medium` je priemerom troch seedov
-voči policy v2, nie garanciou výkonu konkrétneho checkpointu. Pre ostatné
-checkpointy samostatné miery výhier nie sú v README uvedené.
+Každý súper má vlastný avatar pri skóre. Model čaká aspoň sekundu pred prvým
+výberom a označuje každú kocku s náhodným oneskorením 0,5–1,5 sekundy. Pri
+neúspešnom hode zostanú kocky na stole so správou „Smola“ aspoň tri sekundy.
+Body získané pri opakovaných hodoch v jednom ťahu sa sčítavajú; označenie
+skóre na stole zobrazuje celkový zisk aktuálneho ťahu.
 
 ### GitHub Pages
 

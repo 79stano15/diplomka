@@ -14,9 +14,6 @@ const $ = (selector) => document.querySelector(selector);
 const wait = (milliseconds) => new Promise((resolve) => window.setTimeout(resolve, milliseconds));
 
 const elements = {
-  fileInput: $("#presentation-file"),
-  dropzone: $("#dropzone"),
-  preview: $("#presentation-preview"),
   gameLobby: $("#model-lobby"),
   opponentGrid: $("#opponent-grid"),
   selectedOpponentSummary: $("#selected-opponent-summary"),
@@ -62,7 +59,6 @@ let selectedDice = new Set();
 let markedDice = new Set();
 let visibleStatus = "Pripravujem herný stôl.";
 let rollNumber = 0;
-let previewUrl = null;
 
 const numberFormat = new Intl.NumberFormat("sk-SK");
 
@@ -136,16 +132,18 @@ function makeDiceCupScene() {
 function scatterDice(count) {
   const { width, height } = elements.diceTray.getBoundingClientRect();
   const size = Math.min(58, Math.max(40, width / 7));
-  const radius = Math.min(width * 0.3, height * 0.34);
-  const radiusX = Math.min(radius, Math.max(0, width / 2 - size * 0.8));
-  const radiusY = Math.min(radius, Math.max(0, height / 2 - size * 0.8));
+  const radius = Math.max(0, Math.min(
+    size * 1.38,
+    width / 2 - size * 0.6,
+    height / 2 - size * 0.6,
+  ));
   const angleOffset = Math.random() * Math.PI * 2;
   const positions = Array.from({ length: count }, (_, index) => {
-    const angle = angleOffset + (Math.PI * 2 * index) / count + (Math.random() - 0.5) * 0.22;
-    const distance = 0.82 + Math.random() * 0.22;
+    const angle = angleOffset + (Math.PI * 2 * index) / count + (Math.random() - 0.5) * 0.07;
+    const distance = count === 1 ? 0 : 0.97 + Math.random() * 0.06;
     return {
-      x: width / 2 + Math.cos(angle) * radiusX * distance,
-      y: height / 2 + Math.sin(angle) * radiusY * distance,
+      x: width / 2 + Math.cos(angle) * radius * distance,
+      y: height / 2 + Math.sin(angle) * radius * distance,
       rotation: Math.round(Math.random() * 54 - 27),
     };
   });
@@ -216,7 +214,7 @@ function updateScores() {
   elements.gameShell.classList.toggle("model-turn", state?.player === 1 && !state?.winner);
   elements.humanTurn.classList.toggle("is-visible", state?.player === 0 && !state?.winner);
   elements.opponentTurn.classList.toggle("is-visible", state?.player === 1 && !state?.winner);
-  elements.turnPoints.innerHTML = `${numberFormat.format(state?.turnPoints ?? 0)} <small>bodov v banku</small>`;
+  elements.turnPoints.innerHTML = `${numberFormat.format(state?.turnPoints ?? 0)} <small>bodov v tomto ťahu</small>`;
 }
 
 function updateControls() {
@@ -396,14 +394,14 @@ async function playModelTurn() {
   busy = true;
   setStatus("Súper zvažuje legálne kombinácie…");
   render();
-  await wait(3_100);
+  await wait(1_000);
 
   const action = chooseModelAction(state, policy);
   for (const index of diceIndexesFor(action.keep)) {
     markedDice.add(index);
     setStatus("Model označuje kocky, ktoré si ponechá…");
     render();
-    await wait(1_050);
+    await wait(Math.round(500 + Math.random() * 1_000));
   }
 
   setStatus(action.bank
@@ -421,9 +419,7 @@ async function startNewGame() {
   elements.opponentName.textContent = selectedOpponent.name;
   elements.opponentAvatar.textContent = selectedOpponent.avatar;
   elements.opponentAvatar.className = `avatar avatar-model ${selectedOpponent.avatarClass}`;
-  elements.modelDisclosure.textContent = selectedOpponent.id === "medium"
-    ? "Policy medium (seed 42), checkpoint po 10 000 epizódach. Variant dosiahol priemerne 51,93 % ± 1,38 p. b. proti referenčnej policy v2 v benchmarku cez tri seedy a 1 000 zápasov na checkpoint; nejde o garanciu konkrétneho zápasu. Kvantový variant výskumu sa tu nespúšťa."
-    : `${selectedOpponent.description} Checkpoint: ${selectedOpponent.modelPath.replace("./", "")}. Samostatný benchmark úspešnosti tohto checkpointu nie je v README uvedený. Kvantový variant výskumu sa tu nespúšťa.`;
+  elements.modelDisclosure.textContent = selectedOpponent.disclosure;
   busy = true;
   rollNumber = 0;
   showingFarkle = false;
@@ -472,83 +468,11 @@ function onDieClick(event) {
   render();
 }
 
-function formatBytes(bytes) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} kB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
 function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
   if (text) node.textContent = text;
   return node;
-}
-
-function clearPresentation() {
-  if (previewUrl) URL.revokeObjectURL(previewUrl);
-  previewUrl = null;
-  elements.fileInput.value = "";
-  elements.preview.classList.remove("has-file");
-  const empty = element("div", "preview-empty");
-  empty.append(element("span", "preview-spark", "✳"));
-  empty.append(element("strong", "", "Tvoj náhľad sa objaví tu"));
-  empty.append(element("span", "", "Vyber PDF pre náhľad v stránke alebo PPTX pre informácie o súbore."));
-  elements.preview.replaceChildren(empty);
-}
-
-function showFileError(message) {
-  const notice = element("div", "file-error");
-  notice.append(element("strong", "", "Tento formát nepodporujeme."));
-  notice.append(element("span", "", message));
-  if (previewUrl) URL.revokeObjectURL(previewUrl);
-  previewUrl = null;
-  elements.fileInput.value = "";
-  elements.preview.replaceChildren(notice);
-}
-
-function showPresentation(file) {
-  const extension = file.name.split(".").pop()?.toLowerCase();
-  if (!["pdf", "pptx"].includes(extension)) {
-    showFileError("Použi súbor PDF alebo PowerPoint .pptx.");
-    return;
-  }
-
-  if (previewUrl) URL.revokeObjectURL(previewUrl);
-  previewUrl = URL.createObjectURL(file);
-  elements.preview.classList.add("has-file");
-
-  const header = element("div", "preview-file-header");
-  const identity = element("div", "file-identity");
-  identity.append(element("span", `file-type-icon file-type-${extension}`, extension.toUpperCase()));
-  const fileCopy = element("div", "file-copy");
-  fileCopy.append(element("strong", "", file.name));
-  fileCopy.append(element("span", "", `${formatBytes(file.size)} · ${new Date(file.lastModified).toLocaleDateString("sk-SK")}`));
-  identity.append(fileCopy);
-  const remove = element("button", "remove-file", "Odobrať");
-  remove.type = "button";
-  remove.addEventListener("click", clearPresentation);
-  header.append(identity, remove);
-
-  const content = element("div", "preview-content");
-  if (extension === "pdf") {
-    const frame = document.createElement("iframe");
-    frame.src = previewUrl;
-    frame.title = `Lokálny náhľad dokumentu ${file.name}`;
-    frame.className = "pdf-frame";
-    content.append(frame);
-  } else {
-    const ppt = element("div", "pptx-preview");
-    ppt.append(element("span", "pptx-symbol", "P"));
-    ppt.append(element("strong", "", "Prezentácia je pripravená"));
-    ppt.append(element("span", "", "Súbor .pptx je načítaný lokálne. Náhľad snímok v prehliadači nie je podporovaný."));
-    content.append(ppt);
-  }
-
-  const footer = element("div", "preview-status");
-  footer.append(element("span", "status-check", "✓"));
-  footer.append(element("span", "", "Pripravené · súbor zostáva iba v tejto karte"));
-  elements.preview.replaceChildren(header, content, footer);
 }
 
 const opponentButtons = new Map();
@@ -564,12 +488,9 @@ function createOpponentCard(opponent) {
   heading.append(element("span", `avatar opponent-option-avatar ${opponent.avatarClass}`, opponent.avatar));
   const identity = element("span", "opponent-option-identity");
   identity.append(element("strong", "", opponent.name));
-  identity.append(element("span", "", opponent.title));
   heading.append(identity, element("span", "opponent-option-check", "✓"));
 
   button.append(heading);
-  button.append(element("span", "opponent-option-description", opponent.description));
-  button.append(element("span", "opponent-option-architecture", `POLICY · ${opponent.architecture}`));
   return button;
 }
 
@@ -589,7 +510,6 @@ function updateOpponentOptions() {
   const copy = element("span", "selected-opponent-copy");
   copy.append(element("small", "", "VYBRANÝ SÚPER"));
   copy.append(element("strong", "", selectedOpponent.name));
-  copy.append(element("span", "", selectedOpponent.title));
   elements.selectedOpponentSummary.replaceChildren(avatar, copy);
 
   elements.startGameButton.replaceChildren(
@@ -645,24 +565,6 @@ elements.rulesToggle.addEventListener("click", () => {
   const expanded = elements.rulesToggle.getAttribute("aria-expanded") === "true";
   elements.rulesToggle.setAttribute("aria-expanded", String(!expanded));
   elements.rulesPanel.hidden = expanded;
-});
-
-elements.fileInput.addEventListener("change", () => {
-  if (elements.fileInput.files?.[0]) showPresentation(elements.fileInput.files[0]);
-});
-elements.dropzone.addEventListener("dragover", (event) => {
-  event.preventDefault();
-  elements.dropzone.classList.add("is-dragging");
-});
-elements.dropzone.addEventListener("dragleave", () => elements.dropzone.classList.remove("is-dragging"));
-elements.dropzone.addEventListener("drop", (event) => {
-  event.preventDefault();
-  elements.dropzone.classList.remove("is-dragging");
-  const file = event.dataTransfer?.files?.[0];
-  if (file) showPresentation(file);
-});
-window.addEventListener("beforeunload", () => {
-  if (previewUrl) URL.revokeObjectURL(previewUrl);
 });
 
 setStatus(visibleStatus);

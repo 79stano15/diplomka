@@ -91,6 +91,28 @@ test("refreshes all six dice after a full clear and banks accumulated points", (
   assert.equal(state.player, 1);
 });
 
+test("keeps turn points across consecutive hot-dice rolls", () => {
+  const state = {
+    scores: [0, 0],
+    player: 0,
+    turnPoints: 250,
+    diceAvailable: 6,
+    roll: countDice([1, 2, 3, 4, 5, 6]),
+    winner: null,
+  };
+  const straight = countDice([1, 2, 3, 4, 5, 6]);
+  const action = { keep: straight, points: 1_500, bank: false };
+
+  assert.equal(applyAction(state, action), "continue");
+  assert.equal(state.turnPoints, 1_750);
+  assert.equal(state.diceAvailable, 6);
+
+  state.roll = countDice([1, 2, 3, 4, 5, 6]);
+  assert.equal(applyAction(state, action), "continue");
+  assert.equal(state.turnPoints, 3_250);
+  assert.deepEqual(state.scores, [0, 0]);
+});
+
 test("matches the training feature shape and chooses a model-scored legal action", () => {
   const state = {
     scores: [1_000, 700],
@@ -114,14 +136,30 @@ test("matches the training feature shape and chooses a model-scored legal action
 });
 
 test("loads every selectable trained opponent checkpoint", async () => {
+  assert.deepEqual(OPPONENTS.map((opponent) => opponent.id), [
+    "compact-classical",
+    "medium",
+    "quantum",
+  ]);
+  assert.deepEqual(OPPONENTS.map((opponent) => opponent.name), [
+    "Klasická",
+    "Medium",
+    "Kvantová",
+  ]);
+
   for (const opponent of OPPONENTS) {
     const modelPath = opponent.modelPath.slice(2);
     const model = JSON.parse(
       await readFile(new URL(`../site/${modelPath}`, import.meta.url), "utf8"),
     );
     validatePolicyModel(model);
-    assert.equal(model.layers[0].weights[0].length, 22, opponent.id);
-    assert.equal(model.layers.at(-1).weights.length, 1, opponent.id);
+    if (model.layers) {
+      assert.equal(model.layers[0].weights[0].length, 22, opponent.id);
+      assert.equal(model.layers.at(-1).weights.length, 1, opponent.id);
+    } else {
+      assert.equal(model.encoder.weights[0].length, 22, opponent.id);
+      assert.equal(model.readoutLayers.at(-1).weights.length, 1, opponent.id);
+    }
     assert.equal(model.name, opponent.id, opponent.id);
 
     const state = {
